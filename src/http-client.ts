@@ -46,7 +46,9 @@ export class HttpClient {
     const res = await fetch(url, {
       method,
       headers,
-      body: body ? JSON.stringify(body) : undefined,
+      body: body
+        ? JSON.stringify(body)
+        : undefined,
     })
 
     if (!res.ok) {

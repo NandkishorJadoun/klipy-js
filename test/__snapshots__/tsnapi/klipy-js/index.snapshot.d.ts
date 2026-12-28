@@ -118,10 +118,53 @@ export declare class KlipyClient {
   readonly emojis: EmojiClient;
   readonly clips: ClipClient$1;
   private readonly http;
-  constructor({
-    apiKey
-  }: KlipyClientOptions);
+  constructor({ apiKey }: KlipyClientOptions);
   searchSuggestions(_: SuggestionParams): Promise<string[]>;
   autocomplete(_: SuggestionParams): Promise<string[]>;
+}
+// #endregion
+
+// #region Referenced (internal)
+declare class ClipClient$1 {
+  private readonly api;
+  constructor(_: HttpClient);
+  search(_: MediaSearchParams): Promise<ClipPaginatedPage>;
+  trending(_: MediaTrendingParams): Promise<ClipPaginatedPage>;
+  categories(_: MediaCategoriesParams): Promise<CategoriesData>;
+  recent(_: MediaRecentParams): Promise<ClipPaginatedPage>;
+  items(_: MediaItemsParams): Promise<ClipPage>;
+  hideFromRecents(_: MediaHideFromRecentsParams): Promise<void>;
+  shareTrigger(_: MediaShareTriggerParams): Promise<void>;
+  report(_: MediaReportParams): Promise<void>;
+}
+interface ClipFile {
+  mp4: string;
+  gif: string;
+  webp: string;
+}
+interface ClipFormats {
+  mp4: ClipRendition;
+  gif: ClipRendition;
+  webp: ClipRendition;
+}
+interface FormatVariantMap {
+  gif: GifFormats;
+  sticker: StickerFormats;
+  meme: MemeFormats;
+  emoji: EmojiFormats;
+}
+interface KlipyClientOptions {
+  apiKey: string;
+}
+type MediaClientFor<T extends MediaContentType> = MediaClient<MediaPaginatedPage<T>, MediaPage<T>>;
+interface MediaFile<TFormat> {
+  hd: TFormat;
+  md: TFormat;
+  sm: TFormat;
+  xs: TFormat;
+}
+interface SuggestionParams {
+  q: string;
+  limit?: number;
 }
 // #endregion
