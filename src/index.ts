@@ -1,38 +1,59 @@
-export { KlipyApiError } from './http-client'
-export { KlipyClient } from './klipy-client'
-
-export type {
-  CategoriesData,
-  Category,
-  MediaContentType,
-  MediaItem,
-  MediaPage,
-  MediaPaginatedPage,
-  Meta,
-  Pagination,
-  Rendition,
-} from './types'
-
 export type {
   ClipClient,
   EmojiClient,
   GifClient,
   MemeClient,
   StickerClient,
-} from './types/clients'
+} from './client'
+export { KlipyClient } from './client'
 
+export type { KlipyClientOptions, RequestOptions } from './http'
+export { KlipyApiError } from './http'
+
+export { isAd } from './types'
 export type {
+  AdConnectionType,
+  AdItem,
+  AdParams,
+  AspectRatioFilterParams,
+  CategoriesData,
+  Category,
+  ClipFile,
+  ClipFormats,
   ClipItem,
+  ClipOrAdItem,
   ClipPage,
   ClipPaginatedPage,
-} from './types/clip'
-
-export type {
+  ClipRendition,
+  ClipSearchParams,
+  ClipTrendingParams,
   ContentFilter,
+  DurationFilterParams,
+  EmojiFormats,
+  EmojiGeneratedStatusResponse,
+  EmojiGenerateParams,
+  EmojiGenerateResponse,
+  EmojiGenerationResult,
+  EmojiGenerationStatus,
+  EmojiSearchParams,
+  EmojiTrendingParams,
   FormatFilter,
+  FormatFilterParam,
+  FormatVariantMap,
+  GifFormat,
+  GifFormats,
+  GifSearchParams,
+  GifTrendingParams,
   MediaCategoriesParams,
+  MediaContentType,
+  MediaFile,
+  MediaFormats,
   MediaHideFromRecentsParams,
+  MediaItem,
   MediaItemsParams,
+  MediaOrAdItem,
+  MediaPage,
+  MediaPaginatedPage,
   MediaPaginationParams,
   MediaRecentParams,
   MediaReportParams,
@@ -40,4 +61,15 @@ export type {
   MediaSearchParams,
   MediaShareTriggerParams,
   MediaTrendingParams,
-} from './types/params'
+  MemeFormats,
+  Meta,
+  Pagination,
+  Rendition,
+  StaticMemeSearchParams,
+  StaticMemeTrendingParams,
+  StickerFormat,
+  StickerFormats,
+  StickerSearchParams,
+  StickerTrendingParams,
+  SuggestionParams,
+} from './types'

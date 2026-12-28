@@ -2,19 +2,27 @@
   "name": "klipy-js",
   "type": "module",
   "version": "1.1.0",
-  "packageManager": "pnpm@11.1.3",
+  "packageManager": "pnpm@12.21.0",
   "description": "Typed JavaScript/TypeScript SDK for the KLIPY API",
   "author": "Nandkishor Jadoun <nandkishorjadoun1@gmail.com>",
   "license": "MIT",
-  "homepage": "https://github.com/nandkishorjadoun/klipy-js#readme",
+  "homepage": "https://github.com/NandkishorJadoun/klipy-js#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/nandkishorjadoun/klipy-js.git"
+    "url": "git+https://github.com/NandkishorJadoun/klipy-js.git"
   },
-  "bugs": "https://github.com/nandkishorjadoun/klipy-js/issues",
+  "bugs": "https://github.com/NandkishorJadoun/klipy-js/issues",
   "keywords": [
     "klipy",
     "gif",
+    "gif-api",
+    "meme-api",
+    "stickers",
+    "emojis",
+    "tenor",
+    "tenor-alternative",
+    "giphy-alternative",
+    "react-native",
     "sdk",
     "api-client",
     "typescript"
@@ -31,25 +39,32 @@
   "scripts": {
     "build": "tsdown",
     "dev": "tsdown --watch",
-    "lint": "eslint",
-    "prepublishOnly": "nr build",
+    "knip": "knip",
+    "lint": "eslint --cache",
+    "prepack": "pnpm run build",
     "release": "bumpp",
     "start": "tsx src/index.ts",
     "test": "pnpm run build && vitest",
     "typecheck": "tsc",
-    "prepare": "git config core.hooksPath .githooks && simple-git-hooks && skills-npm"
+    "ci": "pnpm run lint && pnpm run typecheck && pnpm run knip && pnpm run test --run",
+    "prepare": "git config core.hooksPath .githooks && simple-git-hooks && skills sync -y"
   },
   "devDependencies": {
     "@antfu/eslint-config": "catalog:cli",
     "@antfu/ni": "catalog:cli",
+    "@antfu/skills": "catalog:agentic",
     "@antfu/utils": "catalog:inlined",
     "@types/node": "catalog:types",
     "bumpp": "catalog:cli",
     "eslint": "catalog:cli",
+    "eslint-plugin-slop": "catalog:cli",
+    "eslint-plugin-sonarjs": "catalog:cli",
+    "knip": "catalog:cli",
     "nano-staged": "catalog:cli",
     "publint": "catalog:cli",
     "simple-git-hooks": "catalog:cli",
-    "skills-npm": "catalog:cli",
+    "skills": "catalog:agentic",
+    "taze": "catalog:cli",
     "tsdown": "catalog:cli",
     "tsdown-stale-guard": "catalog:testing",
     "tsnapi": "catalog:testing",
@@ -59,9 +74,9 @@
     "vitest": "catalog:testing"
   },
   "simple-git-hooks": {
-    "pre-commit": "pnpm i --frozen-lockfile --ignore-scripts --offline && pnpm run build && npx nano-staged"
+    "pre-commit": "pnpm i --frozen-lockfile --ignore-scripts --offline && pnpm run ci && pnpm exec nano-staged"
   },
   "nano-staged": {
-    "*": "eslint --fix"
+    "*.{js,ts,tsx,json,css,md,yaml,vue}": "eslint --fix --no-warn-ignored"
   }
 }

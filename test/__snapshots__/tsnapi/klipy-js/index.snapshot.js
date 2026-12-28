@@ -13,9 +13,13 @@ export class KlipyClient {
   memes
   emojis
   clips
-  http
+  req
   constructor(_) {}
-  searchSuggestions(_) {}
-  autocomplete(_) {}
+  searchSuggestions(_, _) {}
+  autocomplete(_, _) {}
 }
+// #endregion
+
+// #region Functions
+export function isAd(_) {}
 // #endregion
