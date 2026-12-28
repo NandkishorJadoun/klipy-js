@@ -39,6 +39,13 @@ export interface FormatVariantMap {
   emoji: EmojiFormats
 }
 
+export interface MediaFile<TFormat> {
+  hd: TFormat
+  md: TFormat
+  sm: TFormat
+  xs: TFormat
+}
+
 export interface MediaItem<T extends MediaContentType> {
   id: number
   slug: string
@@ -49,20 +56,87 @@ export interface MediaItem<T extends MediaContentType> {
   blur_preview: string
 }
 
-export interface MediaFile<TFormat> {
-  hd: TFormat
-  md: TFormat
-  sm: TFormat
-  xs: TFormat
+/**
+ * Advertisement item returned alongside media items when ads are enabled
+ * for your API key in the KLIPY Partner Dashboard.
+ *
+ * `content` holds an HTML string (or an iframe URL when `adIframe` is `1` / `true`)
+ * to render in a mobile WebView.
+ */
+export interface AdItem {
+  type: 'ad'
+  content: string
+  [key: string]: unknown
 }
 
+export type MediaOrAdItem<T extends MediaContentType> = MediaItem<T> | AdItem
+
+/**
+ * Type guard to narrow a response item to an {@link AdItem}.
+ */
+export function isAd(item: unknown): item is AdItem {
+  return (
+    typeof item === 'object'
+    && item !== null
+    && 'type' in item
+    && item.type === 'ad'
+  )
+}
+
+/**
+ * Non-paginated items response for GIFs, Stickers, and Static Memes.
+ * Per current KLIPY docs, `meta` is only documented on emoji endpoints.
+ */
 export interface MediaPage<T extends MediaContentType> {
   data: MediaItem<T>[]
+}
+
+/**
+ * Paginated response for GIFs, Stickers, and Static Memes (search, trending, recent).
+ * Items may include {@link AdItem} entries when ads are enabled.
+ * Per current KLIPY docs, `meta` is only documented on emoji endpoints.
+ */
+export interface MediaPaginatedPage<T extends MediaContentType> extends Pagination {
+  data: MediaOrAdItem<T>[]
+}
+
+/**
+ * Non-paginated items response for AI Emojis.
+ */
+export interface EmojiPage {
+  data: MediaItem<'emoji'>[]
   meta: Meta
 }
 
-export interface MediaPaginatedPage<T extends MediaContentType>
-  extends MediaPage<T>, Pagination { }
+/**
+ * Paginated response for AI Emojis (search, trending, recent).
+ * Items may include {@link AdItem} entries when ads are enabled.
+ */
+export interface EmojiPaginatedPage extends Pagination {
+  data: MediaOrAdItem<'emoji'>[]
+  meta: Meta
+}
+
+export type EmojiGenerationStatus = 'processing' | 'success' | 'failed'
+
+export interface EmojiGenerationResult {
+  base64_encoded: string
+  mime_type: string
+}
+
+export interface EmojiGenerateResponse {
+  id: string
+}
+
+/**
+ * Status response returned by `GET /emojis/generated/{id}`.
+ * Note: KLIPY returns this payload unwrapped (without `{ result, data }`).
+ */
+export interface EmojiGeneratedStatusResponse {
+  id: string
+  status: EmojiGenerationStatus
+  result: EmojiGenerationResult | null
+}
 
 export interface CategoriesData {
   locale: string

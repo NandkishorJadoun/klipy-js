@@ -1,13 +1,37 @@
 import type { ClipClient as _ClipClient } from '../clip-client'
+import type { EmojiClient as _EmojiClient } from '../emoji-client'
 import type { MediaClient } from '../media-client'
-import type { MediaContentType, MediaPage, MediaPaginatedPage } from './index'
+import type { MediaPage, MediaPaginatedPage } from './index'
+import type {
+  GifSearchParams,
+  GifTrendingParams,
+  StaticMemeSearchParams,
+  StaticMemeTrendingParams,
+  StickerSearchParams,
+  StickerTrendingParams,
+} from './params'
 
-export type MediaClientFor<T extends MediaContentType>
-  = MediaClient<MediaPaginatedPage<T>, MediaPage<T>>
+export type GifClient = MediaClient<
+  MediaPaginatedPage<'gif'>,
+  MediaPage<'gif'>,
+  GifTrendingParams,
+  GifSearchParams
+>
 
-export type GifClient = MediaClientFor<'gif'>
-export type StickerClient = MediaClientFor<'sticker'>
-export type MemeClient = MediaClientFor<'meme'>
-export type EmojiClient = MediaClientFor<'emoji'>
+export type StickerClient = MediaClient<
+  MediaPaginatedPage<'sticker'>,
+  MediaPage<'sticker'>,
+  StickerTrendingParams,
+  StickerSearchParams
+>
+
+export type MemeClient = MediaClient<
+  MediaPaginatedPage<'meme'>,
+  MediaPage<'meme'>,
+  StaticMemeTrendingParams,
+  StaticMemeSearchParams
+>
+
+export type EmojiClient = _EmojiClient
 
 export type ClipClient = _ClipClient

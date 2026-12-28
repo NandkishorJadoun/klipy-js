@@ -1,6 +1,9 @@
 import type { HttpClient } from './http-client'
 import type { CategoriesData } from './types'
 import type {
+  AspectRatioFilterParams,
+  DurationFilterParams,
+  FormatFilterParam,
   MediaCategoriesParams,
   MediaHideFromRecentsParams,
   MediaItemsParams,
@@ -9,74 +12,123 @@ import type {
   MediaSearchParams,
   MediaShareTriggerParams,
   MediaTrendingParams,
+  RequestOptions,
 } from './types/params'
+import { buildAdQuery, buildFilterQuery } from './query'
 
-export class MediaClient<TPage, TItem> {
+type FilterableParams = Partial<AspectRatioFilterParams & DurationFilterParams> & {
+  formatFilter?: FormatFilterParam
+}
+
+export class MediaClient<
+  TPage,
+  TItem,
+  TTrendingParams extends MediaTrendingParams = MediaTrendingParams,
+  TSearchParams extends MediaSearchParams = MediaSearchParams,
+> {
   constructor(
-    private readonly api: HttpClient,
-    private readonly resource: string,
+    protected readonly api: HttpClient,
+    protected readonly resource: string,
   ) { }
 
-  search(params: MediaSearchParams): Promise<TPage> {
-    return this.api.get<TPage>(`/${this.resource}/search`, {
-      q: params.q,
-      customer_id: params.customerId,
-      page: params.page,
-      per_page: params.perPage,
-      locale: params.locale,
-      content_filter: params.contentFilter,
-      format_filter: params.formatFilter,
-    })
+  search(params: TSearchParams, options?: RequestOptions): Promise<TPage> {
+    return this.api.get<TPage>(
+      `/${this.resource}/search`,
+      {
+        q: params.q,
+        customer_id: params.customerId,
+        page: params.page,
+        per_page: params.perPage,
+        locale: params.locale,
+        content_filter: params.contentFilter,
+        ...buildFilterQuery(params as FilterableParams),
+        ...buildAdQuery(params),
+      },
+      options,
+    )
   }
 
-  trending(params: MediaTrendingParams): Promise<TPage> {
-    return this.api.get<TPage>(`/${this.resource}/trending`, {
-      customer_id: params.customerId,
-      page: params.page,
-      per_page: params.perPage,
-      locale: params.locale,
-      content_filter: params.contentFilter,
-      format_filter: params.formatFilter,
-    })
+  trending(params: TTrendingParams = {} as TTrendingParams, options?: RequestOptions): Promise<TPage> {
+    return this.api.get<TPage>(
+      `/${this.resource}/trending`,
+      {
+        customer_id: params.customerId,
+        page: params.page,
+        per_page: params.perPage,
+        locale: params.locale,
+        content_filter: params.contentFilter,
+        ...buildFilterQuery(params as FilterableParams),
+        ...buildAdQuery(params),
+      },
+      options,
+    )
   }
 
-  categories(params: MediaCategoriesParams): Promise<CategoriesData> {
-    return this.api.get<CategoriesData>(`/${this.resource}/categories`, {
-      locale: params.locale,
-    })
+  categories(params: MediaCategoriesParams = {}, options?: RequestOptions): Promise<CategoriesData> {
+    return this.api.get<CategoriesData>(
+      `/${this.resource}/categories`,
+      {
+        locale: params.locale,
+      },
+      options,
+    )
   }
 
-  recent(params: MediaRecentParams): Promise<TPage> {
-    return this.api.get<TPage>(`/${this.resource}/recent/${params.customerId}`, {
-      page: params.page,
-      per_page: params.perPage,
-    })
+  recent(params: MediaRecentParams, options?: RequestOptions): Promise<TPage> {
+    return this.api.get<TPage>(
+      `/${this.resource}/recent/${encodeURIComponent(params.customerId)}`,
+      {
+        page: params.page,
+        per_page: params.perPage,
+        ...buildAdQuery(params),
+      },
+      options,
+    )
   }
 
-  items(params: MediaItemsParams): Promise<TItem> {
-    return this.api.get<TItem>(`/${this.resource}/items`, {
-      slugs: params.slugs,
-    })
+  items(params: MediaItemsParams, options?: RequestOptions): Promise<TItem> {
+    return this.api.get<TItem>(
+      `/${this.resource}/items`,
+      {
+        slugs: params.slugs,
+      },
+      options,
+    )
   }
 
-  hideFromRecents(params: MediaHideFromRecentsParams): Promise<void> {
-    return this.api.delete<void>(`/${this.resource}/recent/${params.customerId}`, {
-      slug: params.slug,
-      customer_id: params.customerId,
-    })
+  /**
+   * Removes an item from the user's recents list.
+   * Per KLIPY docs, the response `data` field is an array.
+   */
+  hideFromRecents(params: MediaHideFromRecentsParams, options?: RequestOptions): Promise<unknown[]> {
+    return this.api.delete<unknown[]>(
+      `/${this.resource}/recent/${encodeURIComponent(params.customerId)}`,
+      {
+        slug: params.slug,
+      },
+      options,
+    )
   }
 
-  shareTrigger(params: MediaShareTriggerParams): Promise<void> {
-    return this.api.post<void>(`/${this.resource}/share/${params.slug}`, {
-      customer_id: params.customerId,
-      q: params.q,
-    })
+  shareTrigger(params: MediaShareTriggerParams, options?: RequestOptions): Promise<void> {
+    return this.api.post<void>(
+      `/${this.resource}/share/${encodeURIComponent(params.slug)}`,
+      {
+        customer_id: params.customerId,
+        q: params.q,
+      },
+      options,
+    )
   }
 
-  report(params: MediaReportParams): Promise<void> {
-    return this.api.post<void>(`/${this.resource}/report/${params.slug}`, {
-      customer_id: params.customerId,
-      reason: params.reason,
-    })
+  report(params: MediaReportParams, options?: RequestOptions): Promise<void> {
+    return this.api.post<void>(
+      `/${this.resource}/report/${encodeURIComponent(params.slug)}`,
+      {
+        customer_id: params.customerId,
+        reason: params.reason,
+      },
+      options,
+    )
   }
 }

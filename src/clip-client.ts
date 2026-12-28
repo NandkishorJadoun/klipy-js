@@ -2,79 +2,119 @@ import type { HttpClient } from './http-client'
 import type { CategoriesData } from './types'
 import type { ClipPage, ClipPaginatedPage } from './types/clip'
 import type {
+  ClipSearchParams,
+  ClipTrendingParams,
   MediaCategoriesParams,
   MediaHideFromRecentsParams,
   MediaItemsParams,
   MediaRecentParams,
   MediaReportParams,
-  MediaSearchParams,
   MediaShareTriggerParams,
-  MediaTrendingParams,
+  RequestOptions,
 } from './types/params'
+import { buildAdQuery, buildFilterQuery } from './query'
 
 export class ClipClient {
   constructor(private readonly api: HttpClient) { }
 
-  search(params: MediaSearchParams): Promise<ClipPaginatedPage> {
-    return this.api.get<ClipPaginatedPage>('/clips/search', {
-      q: params.q,
-      customer_id: params.customerId,
-      page: params.page,
-      per_page: params.perPage,
-      locale: params.locale,
-      content_filter: params.contentFilter,
-      format_filter: params.formatFilter,
-    })
+  search(params: ClipSearchParams, options?: RequestOptions): Promise<ClipPaginatedPage> {
+    return this.api.get<ClipPaginatedPage>(
+      '/clips/search',
+      {
+        q: params.q,
+        customer_id: params.customerId,
+        page: params.page,
+        per_page: params.perPage,
+        locale: params.locale,
+        content_filter: params.contentFilter,
+        ...buildFilterQuery(params),
+        ...buildAdQuery(params),
+      },
+      options,
+    )
   }
 
-  trending(params: MediaTrendingParams): Promise<ClipPaginatedPage> {
-    return this.api.get<ClipPaginatedPage>('/clips/trending', {
-      customer_id: params.customerId,
-      page: params.page,
-      per_page: params.perPage,
-      locale: params.locale,
-      content_filter: params.contentFilter,
-      format_filter: params.formatFilter,
-    })
+  trending(params: ClipTrendingParams = {}, options?: RequestOptions): Promise<ClipPaginatedPage> {
+    return this.api.get<ClipPaginatedPage>(
+      '/clips/trending',
+      {
+        customer_id: params.customerId,
+        page: params.page,
+        per_page: params.perPage,
+        locale: params.locale,
+        content_filter: params.contentFilter,
+        ...buildFilterQuery(params),
+        ...buildAdQuery(params),
+      },
+      options,
+    )
   }
 
-  categories(params: MediaCategoriesParams): Promise<CategoriesData> {
-    return this.api.get<CategoriesData>('/clips/categories', {
-      locale: params.locale,
-    })
+  categories(params: MediaCategoriesParams = {}, options?: RequestOptions): Promise<CategoriesData> {
+    return this.api.get<CategoriesData>(
+      '/clips/categories',
+      {
+        locale: params.locale,
+      },
+      options,
+    )
   }
 
-  recent(params: MediaRecentParams): Promise<ClipPaginatedPage> {
-    return this.api.get<ClipPaginatedPage>(`/clips/recent/${params.customerId}`, {
-      page: params.page,
-      per_page: params.perPage,
-    })
+  recent(params: MediaRecentParams, options?: RequestOptions): Promise<ClipPaginatedPage> {
+    return this.api.get<ClipPaginatedPage>(
+      `/clips/recent/${encodeURIComponent(params.customerId)}`,
+      {
+        page: params.page,
+        per_page: params.perPage,
+        ...buildAdQuery(params),
+      },
+      options,
+    )
   }
 
-  items(params: MediaItemsParams): Promise<ClipPage> {
-    return this.api.get<ClipPage>('/clips/items', {
-      slugs: params.slugs,
-    })
+  items(params: MediaItemsParams, options?: RequestOptions): Promise<ClipPage> {
+    return this.api.get<ClipPage>(
+      '/clips/items',
+      {
+        slugs: params.slugs,
+      },
+      options,
+    )
   }
 
-  hideFromRecents(params: MediaHideFromRecentsParams): Promise<void> {
-    return this.api.delete<void>(`/clips/recent/${params.customerId}`, {
-      slug: params.slug,
-      customer_id: params.customerId,
-    })
+  /**
+   * Removes a clip from the user's recents list.
+   * Per KLIPY docs, the response `data` field is an array.
+   */
+  hideFromRecents(params: MediaHideFromRecentsParams, options?: RequestOptions): Promise<unknown[]> {
+    return this.api.delete<unknown[]>(
+      `/clips/recent/${encodeURIComponent(params.customerId)}`,
+      {
+        slug: params.slug,
+      },
+      options,
+    )
   }
 
-  shareTrigger(params: MediaShareTriggerParams): Promise<void> {
-    return this.api.post<void>(`/clips/share/${params.slug}`, {
-      customer_id: params.customerId,
-      q: params.q,
-    })
+  shareTrigger(params: MediaShareTriggerParams, options?: RequestOptions): Promise<void> {
+    return this.api.post<void>(
+      `/clips/share/${encodeURIComponent(params.slug)}`,
+      {
+        customer_id: params.customerId,
+        q: params.q,
+      },
+      options,
+    )
   }
 
-  report(params: MediaReportParams): Promise<void> {
-    return this.api.post<void>(`/clips/report/${params.slug}`, {
-      customer_id: params.customerId,
-      reason: params.reason,
-    })
+  report(params: MediaReportParams, options?: RequestOptions): Promise<void> {
+    return this.api.post<void>(
+      `/clips/report/${encodeURIComponent(params.slug)}`,
+      {
+        customer_id: params.customerId,
+        reason: params.reason,
+      },
+      options,
+    )
   }
 }
