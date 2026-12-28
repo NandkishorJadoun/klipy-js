@@ -13,17 +13,26 @@ export interface RequestOptions {
 
 const DEFAULT_BASE_URL = 'https://api.klipy.com/api/v1'
 
-function formatErrorMessage(status: number, body: unknown): string {
-  if (body && typeof body === 'object' && 'message' in body) {
-    const msg = body.message
-    const detail = Array.isArray(msg)
-      ? msg.join('; ')
-      : String(msg)
-    if (detail) {
-      return `KLIPY API error ${status}: ${detail}`
-    }
+function toMessages(value: unknown): string[] {
+  if (Array.isArray(value)) {
+    return value.map(String)
   }
-  return `KLIPY API error: ${status}`
+  return typeof value === 'string'
+    ? [value]
+    : []
+}
+
+function formatErrorMessage(status: number, body: unknown): string {
+  if (!body || typeof body !== 'object') {
+    return `KLIPY API error: ${status}`
+  }
+  const source = 'message' in body
+    ? [body.message]
+    : Object.values(body)
+  const detail = source.flatMap(toMessages).filter(Boolean).join('; ')
+  return detail
+    ? `KLIPY API error ${status}: ${detail}`
+    : `KLIPY API error: ${status}`
 }
 
 export class KlipyApiError extends Error {
@@ -174,7 +183,19 @@ export function createRequester(opts: KlipyClientOptions): Requester {
       throw new KlipyApiError(res.status, errorBody)
     }
 
-    const json = await res.json() as { result?: boolean, data: T, errors?: unknown }
+    const text = await res.text()
+    if (!text) {
+      throw new KlipyApiError(res.status, undefined)
+    }
+
+    let json: { result?: boolean, data: T, errors?: unknown }
+    try {
+      json = JSON.parse(text) as { result?: boolean, data: T, errors?: unknown }
+    }
+    catch {
+      throw new KlipyApiError(res.status, text)
+    }
+
     if (json && typeof json === 'object' && json.result === false) {
       throw new KlipyApiError(res.status, json.errors ?? json)
     }

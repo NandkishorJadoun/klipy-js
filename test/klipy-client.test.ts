@@ -328,11 +328,22 @@ describe('klipyClient', () => {
     expectTypeOf<'other'>().toExtend<MediaReportReasons>()
   })
 
-  it('formats KlipyApiError message from { message: string[] } body', () => {
+  it('formats KlipyApiError message from { message: string[] } and 422 field errors', () => {
     const err = new KlipyApiError(404, {
       message: ['The provided API key is invalid.'],
     })
     expect(err.message).toBe('KLIPY API error 404: The provided API key is invalid.')
+
+    const fieldErr = new KlipyApiError(422, {
+      prompt: ['The prompt may not be greater than 300 characters.'],
+    })
+    expect(fieldErr.message).toBe('KLIPY API error 422: The prompt may not be greater than 300 characters.')
+  })
+
+  it('throws KlipyApiError on empty 200 response body instead of SyntaxError', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(new Response('', { status: 200 }))
+    const client = new KlipyClient({ apiKey: 'k', fetch: fetchMock })
+    await expect(client.autocomplete({ q: 'a/b' })).rejects.toBeInstanceOf(KlipyApiError)
   })
 
   it('narrows rendition format keys based on formatFilter', () => {
