@@ -209,16 +209,19 @@ describe('klipyClient', () => {
     expect(url.searchParams.get('ad-iframe')).toBe('1')
   })
 
-  it('supports AI emoji generation and unwrapped status response', async () => {
+  it('supports AI emoji generation and wrapped status response', async () => {
     const fetchMock = vi.fn<typeof fetch>()
       .mockResolvedValueOnce(mockJsonResponse({
         result: true,
         data: { id: 'job-123' },
       }))
       .mockResolvedValueOnce(mockJsonResponse({
-        id: 'job-123',
-        status: 'success',
-        result: { base64_encoded: 'iVBORw0K...', mime_type: 'image/png' },
+        result: true,
+        data: {
+          id: 'job-123',
+          status: 'success',
+          result: { base64_encoded: 'iVBORw0K...', mime_type: 'image/png' },
+        },
       }))
 
     const client = new KlipyClient({ apiKey: 'k', fetch: fetchMock })

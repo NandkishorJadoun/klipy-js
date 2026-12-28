@@ -1,4 +1,4 @@
-import type { AdItem, Pagination, Rendition } from '.'
+import type { AdItem, Meta, Pagination, Rendition } from '.'
 
 export type ClipRendition = Omit<Rendition, 'url'>
 
@@ -15,6 +15,7 @@ export interface ClipFile {
 }
 
 export interface ClipItem {
+  id: number
   url: string
   title: string
   slug: string
@@ -29,17 +30,19 @@ export type ClipOrAdItem = ClipItem | AdItem
 
 /**
  * Non-paginated items response for Clips.
- * Per current KLIPY docs, `meta` is only documented on emoji endpoints.
+ * Live-verified to include `meta` across all resources.
  */
 export interface ClipPage {
   data: ClipItem[]
+  meta: Meta
 }
 
 /**
  * Paginated response for Clips (search, trending, recent).
  * Items may include {@link AdItem} entries when ads are enabled.
- * Per current KLIPY docs, `meta` is only documented on emoji endpoints.
+ * Live-verified to include `meta` across all resources.
  */
 export interface ClipPaginatedPage extends Pagination {
   data: ClipOrAdItem[]
+  meta: Meta
 }

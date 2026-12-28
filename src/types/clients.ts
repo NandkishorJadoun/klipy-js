@@ -26,8 +26,8 @@ export type StickerClient = MediaClient<
 >
 
 export type MemeClient = MediaClient<
-  MediaPaginatedPage<'meme'>,
-  MediaPage<'meme'>,
+  MediaPaginatedPage<'static_meme'>,
+  MediaPage<'static_meme'>,
   StaticMemeTrendingParams,
   StaticMemeSearchParams
 >

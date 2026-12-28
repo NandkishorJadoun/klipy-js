@@ -42,10 +42,10 @@ export class EmojiClient extends MediaClient<
   /**
    * Retrieves the status and result of an AI Emoji generation job by ID.
    *
-   * `GET /emojis/generated/{id}` (response is returned unwrapped by KLIPY).
+   * `GET /emojis/generated/{id}` (live-verified to return the standard `{ result, data }` envelope).
    */
   generated(id: string, options?: RequestOptions): Promise<EmojiGeneratedStatusResponse> {
-    return this.api.getRaw<EmojiGeneratedStatusResponse>(
+    return this.api.get<EmojiGeneratedStatusResponse>(
       `/emojis/generated/${encodeURIComponent(id)}`,
       undefined,
       options,

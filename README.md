@@ -108,7 +108,7 @@ const { id } = await client.emojis.generate({
   callbackUrl: 'https://example.com/klipy-webhook', // optional
 })
 
-// 2. Poll generation status (KLIPY returns this payload unwrapped)
+// 2. Poll generation status (live-verified to use the standard { result, data } envelope)
 const status = await client.emojis.generated(id)
 if (status.status === 'success' && status.result) {
   console.log(status.result.mime_type, status.result.base64_encoded)
@@ -141,10 +141,13 @@ Requirements from KLIPY's docs:
 - Ads are served on **mobile** devices and require a browser-like `User-Agent` header (retrieved from the device WebView, passed via `KlipyClient`'s `headers` option).
 - KLIPY's integration requirements state that requests should originate from end-user clients.
 
-### Response Shapes and Assumptions
+### Response Shapes (Live-Verified)
 
-- Per the current KLIPY docs snapshot, `meta` is only documented on emoji endpoints (`EmojiPage`, `EmojiPaginatedPage`). `MediaPage`, `MediaPaginatedPage`, `ClipPage`, and `ClipPaginatedPage` omit `meta`.
-- `hideFromRecents` returns `Promise<unknown[]>` matching the documented `data: array` response.
+- `meta` (`{ item_min_width, ad_max_resize_percent }`) is returned on all five resources (`gifs`, `stickers`, `static-memes`, `clips`, `emojis`) for both paginated endpoints and `items`, even though non-emoji docs currently omit it.
+- Static meme items return `type: 'static_meme'`, and clip items include `id: number`.
+- `GET /emojis/generated/{id}` is returned inside the standard `{ result: true, data: { id, status, result, message? } }` envelope (the docs show it unwrapped).
+- When `formatFilter` is passed on GIFs or Stickers, `file.<size>` only contains the requested formats.
+- `hideFromRecents` returns `Promise<unknown[]>` matching the documented `data: array` response (observed as `[]`).
 - Report reasons (`MediaReportReasons`) include all 14 documented values, adding `'impersonation'` and `'other'`.
 
 ## Error Handling

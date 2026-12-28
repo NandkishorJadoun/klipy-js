@@ -193,24 +193,6 @@ export class HttpClient {
     })
   }
 
-  /**
-   * Sends a GET request and returns the parsed JSON body without unwrapping `data`.
-   * Used for endpoints whose response is unwrapped (e.g. `GET /emojis/generated/{id}`).
-   */
-  async getRaw<T>(path: string, query?: QueryParams, options?: RequestOptions): Promise<T> {
-    const { status, json } = await this.requestRaw<T & Partial<KlipyResponse<T> & KlipyApiErrorResponse>>(path, {
-      method: 'GET',
-      query,
-      signal: options?.signal,
-    })
-
-    if (json && typeof json === 'object' && 'result' in json && json.result === false) {
-      throw new KlipyApiError(status, json.errors ?? json)
-    }
-
-    return json
-  }
-
   post<T>(path: string, body?: BodyParams, options?: RequestOptions): Promise<T> {
     return this.request<T>(path, {
       method: 'POST',

@@ -1,4 +1,4 @@
-export type MediaContentType = 'gif' | 'sticker' | 'meme' | 'emoji'
+export type MediaContentType = 'gif' | 'sticker' | 'static_meme' | 'emoji'
 
 export interface Meta {
   item_min_width: number
@@ -35,7 +35,7 @@ export type EmojiFormats = Pick<MediaFormats, 'webp' | 'png'>
 export interface FormatVariantMap {
   gif: GifFormats
   sticker: StickerFormats
-  meme: MemeFormats
+  static_meme: MemeFormats
   emoji: EmojiFormats
 }
 
@@ -85,19 +85,23 @@ export function isAd(item: unknown): item is AdItem {
 
 /**
  * Non-paginated items response for GIFs, Stickers, and Static Memes.
- * Per current KLIPY docs, `meta` is only documented on emoji endpoints.
+ * Live-verified to include `meta` across all resources (even though
+ * non-emoji docs omit it).
  */
 export interface MediaPage<T extends MediaContentType> {
   data: MediaItem<T>[]
+  meta: Meta
 }
 
 /**
  * Paginated response for GIFs, Stickers, and Static Memes (search, trending, recent).
  * Items may include {@link AdItem} entries when ads are enabled.
- * Per current KLIPY docs, `meta` is only documented on emoji endpoints.
+ * Live-verified to include `meta` across all resources (even though
+ * non-emoji docs omit it).
  */
 export interface MediaPaginatedPage<T extends MediaContentType> extends Pagination {
   data: MediaOrAdItem<T>[]
+  meta: Meta
 }
 
 /**
@@ -129,13 +133,13 @@ export interface EmojiGenerateResponse {
 }
 
 /**
- * Status response returned by `GET /emojis/generated/{id}`.
- * Note: KLIPY returns this payload unwrapped (without `{ result, data }`).
+ * Status response returned inside `data` by `GET /emojis/generated/{id}`.
  */
 export interface EmojiGeneratedStatusResponse {
   id: string
   status: EmojiGenerationStatus
   result: EmojiGenerationResult | null
+  message?: string
 }
 
 export interface CategoriesData {

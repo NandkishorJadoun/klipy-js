@@ -51,6 +51,7 @@ export interface ClipFormats {
   webp: ClipRendition;
 }
 export interface ClipItem {
+  id: number;
   url: string;
   title: string;
   slug: string;
@@ -62,9 +63,11 @@ export interface ClipItem {
 }
 export interface ClipPage {
   data: ClipItem[];
+  meta: Meta;
 }
 export interface ClipPaginatedPage extends Pagination {
   data: ClipOrAdItem[];
+  meta: Meta;
 }
 export interface ClipSearchParams extends ClipTrendingParams {
   q: string;
@@ -78,6 +81,7 @@ export interface EmojiGeneratedStatusResponse {
   id: string;
   status: EmojiGenerationStatus;
   result: EmojiGenerationResult | null;
+  message?: string;
 }
 export interface EmojiGenerateParams {
   prompt: string;
@@ -105,7 +109,7 @@ export interface EmojiTrendingParams extends MediaTrendingParams {}
 export interface FormatVariantMap {
   gif: GifFormats;
   sticker: StickerFormats;
-  meme: MemeFormats;
+  static_meme: MemeFormats;
   emoji: EmojiFormats;
 }
 export interface GifSearchParams extends GifTrendingParams {
@@ -157,9 +161,11 @@ export interface MediaItemsParams {
 }
 export interface MediaPage<T extends MediaContentType> {
   data: MediaItem<T>[];
+  meta: Meta;
 }
 export interface MediaPaginatedPage<T extends MediaContentType> extends Pagination {
   data: MediaOrAdItem<T>[];
+  meta: Meta;
 }
 export interface MediaPaginationParams {
   page?: number;
@@ -233,10 +239,10 @@ export type FormatFilter = 'gif' | 'webp' | 'jpg' | 'mp4' | 'webm';
 export type FormatFilterParam = FormatFilter | readonly FormatFilter[];
 export type GifClient = MediaClient<MediaPaginatedPage<'gif'>, MediaPage<'gif'>, GifTrendingParams, GifSearchParams>;
 export type GifFormats = Pick<MediaFormats, 'gif' | 'webp' | 'jpg' | 'mp4' | 'webm'>;
-export type MediaContentType = 'gif' | 'sticker' | 'meme' | 'emoji';
+export type MediaContentType = 'gif' | 'sticker' | 'static_meme' | 'emoji';
 export type MediaOrAdItem<T extends MediaContentType> = MediaItem<T> | AdItem;
 export type MediaReportReasons = 'nudity' | 'violence' | 'hate_speech' | 'harassment' | 'spam' | 'misinformation' | 'copyright' | 'offensive' | 'illegal' | 'broken' | 'low_quality' | 'not_relevant' | 'impersonation' | 'other';
-export type MemeClient = MediaClient<MediaPaginatedPage<'meme'>, MediaPage<'meme'>, StaticMemeTrendingParams, StaticMemeSearchParams>;
+export type MemeClient = MediaClient<MediaPaginatedPage<'static_meme'>, MediaPage<'static_meme'>, StaticMemeTrendingParams, StaticMemeSearchParams>;
 export type MemeFormats = Pick<MediaFormats, 'webp' | 'png'>;
 export type StickerClient = MediaClient<MediaPaginatedPage<'sticker'>, MediaPage<'sticker'>, StickerTrendingParams, StickerSearchParams>;
 export type StickerFormats = Pick<MediaFormats, 'gif' | 'webp' | 'webm' | 'png'>;
