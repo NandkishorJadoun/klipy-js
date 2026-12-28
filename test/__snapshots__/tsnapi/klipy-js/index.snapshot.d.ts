@@ -40,6 +40,10 @@ export interface Category {
   query: string;
   preview_url: string;
 }
+export interface ClipClient extends BaseResourceClient<ClipPaginatedPage, ClipPage> {
+  search: (_: ClipSearchParams, _?: RequestOptions) => Promise<ClipPaginatedPage>;
+  trending: (_?: ClipTrendingParams, _?: RequestOptions) => Promise<ClipPaginatedPage>;
+}
 export interface ClipFile {
   mp4: string;
   gif: string;
@@ -77,6 +81,12 @@ export interface DurationFilterParams {
   durationMin?: number;
   durationMax?: number;
 }
+export interface EmojiClient extends BaseResourceClient<MediaPaginatedPage<'emoji'>, MediaPage<'emoji'>> {
+  search: (_: EmojiSearchParams, _?: RequestOptions) => Promise<MediaPaginatedPage<'emoji'>>;
+  trending: (_?: EmojiTrendingParams, _?: RequestOptions) => Promise<MediaPaginatedPage<'emoji'>>;
+  generate: (_: EmojiGenerateParams, _?: RequestOptions) => Promise<EmojiGenerateResponse>;
+  generated: (_: string, _?: RequestOptions) => Promise<EmojiGeneratedStatusResponse>;
+}
 export interface EmojiGeneratedStatusResponse {
   id: string;
   status: EmojiGenerationStatus;
@@ -94,14 +104,6 @@ export interface EmojiGenerationResult {
   base64_encoded: string;
   mime_type: string;
 }
-export interface EmojiPage {
-  data: MediaItem<'emoji'>[];
-  meta: Meta;
-}
-export interface EmojiPaginatedPage extends Pagination {
-  data: MediaOrAdItem<'emoji'>[];
-  meta: Meta;
-}
 export interface EmojiSearchParams extends EmojiTrendingParams {
   q: string;
 }
@@ -112,20 +114,23 @@ export interface FormatVariantMap {
   static_meme: MemeFormats;
   emoji: EmojiFormats;
 }
-export interface GifSearchParams extends GifTrendingParams {
+export interface GifClient extends BaseResourceClient<MediaPaginatedPage<'gif'>, MediaPage<'gif'>> {
+  search: <F extends GifFormat = GifFormat>(_: GifSearchParams<F>, _?: RequestOptions) => Promise<MediaPaginatedPage<'gif', F>>;
+  trending: <F extends GifFormat = GifFormat>(_?: GifTrendingParams<F>, _?: RequestOptions) => Promise<MediaPaginatedPage<'gif', F>>;
+}
+export interface GifSearchParams<F extends GifFormat = GifFormat> extends GifTrendingParams<F> {
   q: string;
 }
-export interface GifTrendingParams extends MediaTrendingParams, AspectRatioFilterParams, DurationFilterParams {
-  formatFilter?: FormatFilterParam;
+export interface GifTrendingParams<F extends GifFormat = GifFormat> extends MediaTrendingParams, AspectRatioFilterParams, DurationFilterParams {
+  formatFilter?: FormatFilterParam<F>;
 }
-export interface HttpClientOptions {
+export interface KlipyClientOptions {
   apiKey: string;
   baseUrl?: string;
   fetch?: typeof globalThis.fetch;
   headers?: Headers | Record<string, string> | [string, string][];
   timeout?: number;
 }
-export interface KlipyClientOptions extends HttpClientOptions {}
 export interface MediaCategoriesParams {
   locale?: string;
 }
@@ -147,11 +152,11 @@ export interface MediaHideFromRecentsParams {
   slug: string;
   customerId: string;
 }
-export interface MediaItem<T extends MediaContentType> {
+export interface MediaItem<T extends MediaContentType, TFormat extends keyof FormatVariantMap[T] = keyof FormatVariantMap[T]> {
   id: number;
   slug: string;
   title: string;
-  file: MediaFile<FormatVariantMap[T]>;
+  file: MediaFile<Pick<FormatVariantMap[T], TFormat>>;
   tags: string[];
   type: T;
   blur_preview: string;
@@ -163,8 +168,8 @@ export interface MediaPage<T extends MediaContentType> {
   data: MediaItem<T>[];
   meta: Meta;
 }
-export interface MediaPaginatedPage<T extends MediaContentType> extends Pagination {
-  data: MediaOrAdItem<T>[];
+export interface MediaPaginatedPage<T extends MediaContentType, TFormat extends keyof FormatVariantMap[T] = keyof FormatVariantMap[T]> extends Pagination {
+  data: MediaOrAdItem<T, TFormat>[];
   meta: Meta;
 }
 export interface MediaPaginationParams {
@@ -192,6 +197,10 @@ export interface MediaTrendingParams extends MediaPaginationParams, AdParams {
   locale?: string;
   contentFilter?: ContentFilter;
 }
+export interface MemeClient extends BaseResourceClient<MediaPaginatedPage<'static_meme'>, MediaPage<'static_meme'>> {
+  search: (_: StaticMemeSearchParams, _?: RequestOptions) => Promise<MediaPaginatedPage<'static_meme'>>;
+  trending: (_?: StaticMemeTrendingParams, _?: RequestOptions) => Promise<MediaPaginatedPage<'static_meme'>>;
+}
 export interface Meta {
   item_min_width: number;
   ad_max_resize_percent: number;
@@ -214,11 +223,15 @@ export interface StaticMemeSearchParams extends StaticMemeTrendingParams {
   q: string;
 }
 export interface StaticMemeTrendingParams extends MediaTrendingParams, AspectRatioFilterParams {}
-export interface StickerSearchParams extends StickerTrendingParams {
+export interface StickerClient extends BaseResourceClient<MediaPaginatedPage<'sticker'>, MediaPage<'sticker'>> {
+  search: <F extends StickerFormat = StickerFormat>(_: StickerSearchParams<F>, _?: RequestOptions) => Promise<MediaPaginatedPage<'sticker', F>>;
+  trending: <F extends StickerFormat = StickerFormat>(_?: StickerTrendingParams<F>, _?: RequestOptions) => Promise<MediaPaginatedPage<'sticker', F>>;
+}
+export interface StickerSearchParams<F extends StickerFormat = StickerFormat> extends StickerTrendingParams<F> {
   q: string;
 }
-export interface StickerTrendingParams extends MediaTrendingParams, AspectRatioFilterParams, DurationFilterParams {
-  formatFilter?: FormatFilterParam;
+export interface StickerTrendingParams<F extends StickerFormat = StickerFormat> extends MediaTrendingParams, AspectRatioFilterParams, DurationFilterParams {
+  formatFilter?: FormatFilterParam<F>;
 }
 export interface SuggestionParams {
   q: string;
@@ -228,23 +241,20 @@ export interface SuggestionParams {
 
 // #region Types
 export type AdConnectionType = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
-export type ClipClient = ClipClient$1;
 export type ClipOrAdItem = ClipItem | AdItem;
 export type ClipRendition = Omit<Rendition, 'url'>;
 export type ContentFilter = 'off' | 'low' | 'medium' | 'high';
-export type EmojiClient = EmojiClient$1;
 export type EmojiFormats = Pick<MediaFormats, 'webp' | 'png'>;
 export type EmojiGenerationStatus = 'processing' | 'success' | 'failed';
-export type FormatFilter = 'gif' | 'webp' | 'jpg' | 'mp4' | 'webm';
-export type FormatFilterParam = FormatFilter | readonly FormatFilter[];
-export type GifClient = MediaClient<MediaPaginatedPage<'gif'>, MediaPage<'gif'>, GifTrendingParams, GifSearchParams>;
+export type FormatFilter = 'gif' | 'webp' | 'jpg' | 'png' | 'mp4' | 'webm';
+export type FormatFilterParam<F extends FormatFilter = FormatFilter> = F | readonly F[];
+export type GifFormat = keyof GifFormats;
 export type GifFormats = Pick<MediaFormats, 'gif' | 'webp' | 'jpg' | 'mp4' | 'webm'>;
 export type MediaContentType = 'gif' | 'sticker' | 'static_meme' | 'emoji';
-export type MediaOrAdItem<T extends MediaContentType> = MediaItem<T> | AdItem;
+export type MediaOrAdItem<T extends MediaContentType, TFormat extends keyof FormatVariantMap[T] = keyof FormatVariantMap[T]> = MediaItem<T, TFormat> | AdItem;
 export type MediaReportReasons = 'nudity' | 'violence' | 'hate_speech' | 'harassment' | 'spam' | 'misinformation' | 'copyright' | 'offensive' | 'illegal' | 'broken' | 'low_quality' | 'not_relevant' | 'impersonation' | 'other';
-export type MemeClient = MediaClient<MediaPaginatedPage<'static_meme'>, MediaPage<'static_meme'>, StaticMemeTrendingParams, StaticMemeSearchParams>;
 export type MemeFormats = Pick<MediaFormats, 'webp' | 'png'>;
-export type StickerClient = MediaClient<MediaPaginatedPage<'sticker'>, MediaPage<'sticker'>, StickerTrendingParams, StickerSearchParams>;
+export type StickerFormat = keyof StickerFormats;
 export type StickerFormats = Pick<MediaFormats, 'gif' | 'webp' | 'webm' | 'png'>;
 // #endregion
 
@@ -258,9 +268,9 @@ export declare class KlipyClient {
   readonly gifs: GifClient;
   readonly stickers: StickerClient;
   readonly memes: MemeClient;
-  readonly emojis: EmojiClient$1;
-  readonly clips: ClipClient$1;
-  private readonly http;
+  readonly emojis: EmojiClient;
+  readonly clips: ClipClient;
+  private readonly req;
   constructor(_: KlipyClientOptions);
   searchSuggestions(_: SuggestionParams, _?: RequestOptions): Promise<string[]>;
   autocomplete(_: SuggestionParams, _?: RequestOptions): Promise<string[]>;
@@ -272,34 +282,12 @@ export declare function isAd(_: unknown): item is AdItem;
 // #endregion
 
 // #region Referenced (internal)
-declare class ClipClient$1 {
-  private readonly api;
-  constructor(_: HttpClient);
-  search(_: ClipSearchParams, _?: RequestOptions): Promise<ClipPaginatedPage>;
-  trending(_?: ClipTrendingParams, _?: RequestOptions): Promise<ClipPaginatedPage>;
-  categories(_?: MediaCategoriesParams, _?: RequestOptions): Promise<CategoriesData>;
-  recent(_: MediaRecentParams, _?: RequestOptions): Promise<ClipPaginatedPage>;
-  items(_: MediaItemsParams, _?: RequestOptions): Promise<ClipPage>;
-  hideFromRecents(_: MediaHideFromRecentsParams, _?: RequestOptions): Promise<unknown[]>;
-  shareTrigger(_: MediaShareTriggerParams, _?: RequestOptions): Promise<void>;
-  report(_: MediaReportParams, _?: RequestOptions): Promise<void>;
-}
-declare class EmojiClient$1 extends MediaClient<EmojiPaginatedPage, EmojiPage, EmojiTrendingParams, EmojiSearchParams> {
-  constructor(_: HttpClient);
-  generate(_: EmojiGenerateParams, _?: RequestOptions): Promise<EmojiGenerateResponse>;
-  generated(_: string, _?: RequestOptions): Promise<EmojiGeneratedStatusResponse>;
-}
-declare class MediaClient<TPage, TItem, TTrendingParams extends MediaTrendingParams = MediaTrendingParams, TSearchParams extends MediaSearchParams = MediaSearchParams> {
-  protected readonly api: HttpClient;
-  protected readonly resource: string;
-  constructor(_: HttpClient, _: string);
-  search(_: TSearchParams, _?: RequestOptions): Promise<TPage>;
-  trending(_?: TTrendingParams, _?: RequestOptions): Promise<TPage>;
-  categories(_?: MediaCategoriesParams, _?: RequestOptions): Promise<CategoriesData>;
-  recent(_: MediaRecentParams, _?: RequestOptions): Promise<TPage>;
-  items(_: MediaItemsParams, _?: RequestOptions): Promise<TItem>;
-  hideFromRecents(_: MediaHideFromRecentsParams, _?: RequestOptions): Promise<unknown[]>;
-  shareTrigger(_: MediaShareTriggerParams, _?: RequestOptions): Promise<void>;
-  report(_: MediaReportParams, _?: RequestOptions): Promise<void>;
+interface BaseResourceClient<TPage, TItem> {
+  categories: (_?: MediaCategoriesParams, _?: RequestOptions) => Promise<CategoriesData>;
+  recent: (_: MediaRecentParams, _?: RequestOptions) => Promise<TPage>;
+  items: (_: MediaItemsParams, _?: RequestOptions) => Promise<TItem>;
+  hideFromRecents: (_: MediaHideFromRecentsParams, _?: RequestOptions) => Promise<unknown[]>;
+  shareTrigger: (_: MediaShareTriggerParams, _?: RequestOptions) => Promise<unknown[]>;
+  report: (_: MediaReportParams, _?: RequestOptions) => Promise<unknown[]>;
 }
 // #endregion

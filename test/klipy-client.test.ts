@@ -327,4 +327,24 @@ describe('klipyClient', () => {
     expectTypeOf<'impersonation'>().toExtend<MediaReportReasons>()
     expectTypeOf<'other'>().toExtend<MediaReportReasons>()
   })
+
+  it('formats KlipyApiError message from { message: string[] } body', () => {
+    const err = new KlipyApiError(404, {
+      message: ['The provided API key is invalid.'],
+    })
+    expect(err.message).toBe('KLIPY API error 404: The provided API key is invalid.')
+  })
+
+  it('narrows rendition format keys based on formatFilter', () => {
+    const client = new KlipyClient({
+      apiKey: 'k',
+      fetch: createFetchMock(),
+    })
+    const _call = client.gifs.search({
+      q: 'hi',
+      formatFilter: ['gif', 'webp'],
+    })
+    type FirstItem = Exclude<Awaited<typeof _call>['data'][number], { type: 'ad' }>
+    expectTypeOf<keyof FirstItem['file']['hd']>().toEqualTypeOf<'gif' | 'webp'>()
+  })
 })

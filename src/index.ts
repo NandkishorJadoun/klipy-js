@@ -1,45 +1,23 @@
-export type { HttpClientOptions } from './http-client'
-export { KlipyApiError } from './http-client'
-export type { KlipyClientOptions } from './klipy-client'
-export { KlipyClient } from './klipy-client'
-export { isAd } from './types'
-
-export type {
-  AdItem,
-  CategoriesData,
-  Category,
-  EmojiFormats,
-  EmojiGeneratedStatusResponse,
-  EmojiGenerateResponse,
-  EmojiGenerationResult,
-  EmojiGenerationStatus,
-  EmojiPage,
-  EmojiPaginatedPage,
-  FormatVariantMap,
-  GifFormats,
-  MediaContentType,
-  MediaFile,
-  MediaFormats,
-  MediaItem,
-  MediaOrAdItem,
-  MediaPage,
-  MediaPaginatedPage,
-  MemeFormats,
-  Meta,
-  Pagination,
-  Rendition,
-  StickerFormats,
-} from './types'
-
 export type {
   ClipClient,
   EmojiClient,
   GifClient,
   MemeClient,
   StickerClient,
-} from './types/clients'
+} from './client'
+export { KlipyClient } from './client'
 
+export type { KlipyClientOptions, RequestOptions } from './http'
+export { KlipyApiError } from './http'
+
+export { isAd } from './types'
 export type {
+  AdConnectionType,
+  AdItem,
+  AdParams,
+  AspectRatioFilterParams,
+  CategoriesData,
+  Category,
   ClipFile,
   ClipFormats,
   ClipItem,
@@ -47,26 +25,35 @@ export type {
   ClipPage,
   ClipPaginatedPage,
   ClipRendition,
-} from './types/clip'
-
-export type {
-  AdConnectionType,
-  AdParams,
-  AspectRatioFilterParams,
   ClipSearchParams,
   ClipTrendingParams,
   ContentFilter,
   DurationFilterParams,
+  EmojiFormats,
+  EmojiGeneratedStatusResponse,
   EmojiGenerateParams,
+  EmojiGenerateResponse,
+  EmojiGenerationResult,
+  EmojiGenerationStatus,
   EmojiSearchParams,
   EmojiTrendingParams,
   FormatFilter,
   FormatFilterParam,
+  FormatVariantMap,
+  GifFormat,
+  GifFormats,
   GifSearchParams,
   GifTrendingParams,
   MediaCategoriesParams,
+  MediaContentType,
+  MediaFile,
+  MediaFormats,
   MediaHideFromRecentsParams,
+  MediaItem,
   MediaItemsParams,
+  MediaOrAdItem,
+  MediaPage,
+  MediaPaginatedPage,
   MediaPaginationParams,
   MediaRecentParams,
   MediaReportParams,
@@ -74,10 +61,15 @@ export type {
   MediaSearchParams,
   MediaShareTriggerParams,
   MediaTrendingParams,
-  RequestOptions,
+  MemeFormats,
+  Meta,
+  Pagination,
+  Rendition,
   StaticMemeSearchParams,
   StaticMemeTrendingParams,
+  StickerFormat,
+  StickerFormats,
   StickerSearchParams,
   StickerTrendingParams,
   SuggestionParams,
-} from './types/params'
+} from './types'

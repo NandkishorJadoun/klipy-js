@@ -13,7 +13,7 @@ export class KlipyClient {
   memes
   emojis
   clips
-  http
+  req
   constructor(_) {}
   searchSuggestions(_, _) {}
   autocomplete(_, _) {}
