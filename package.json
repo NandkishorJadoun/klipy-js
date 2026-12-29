@@ -1,7 +1,7 @@
 {
   "name": "klipy-js",
   "type": "module",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "packageManager": "pnpm@12.21.0",
   "description": "Typed JavaScript/TypeScript SDK for the KLIPY API",
   "author": "Nandkishor Jadoun <nandkishorjadoun1@gmail.com>",
